@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salas · Laboratorios de Cómputo</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+<header id="encabezado"></header>
+<main id="app"></main>
+<script src="datos.js" onerror="document.getElementById('app').innerHTML='<div style=\'padding:1.5rem;font-family:sans-serif\'><h2>Falta el archivo datos.js</h2><p>Todos los archivos (index.html, datos.js, estilos.css, etc.) deben estar en la misma carpeta.</p></div>'"></script>
+<script>
+function pintar(){
+  let h=`<div class="bar"><h1>¿Qué sala de cómputo deseas visualizar?</h1></div>${aviso()}<div class="salas">`;
+  for(let n=1;n<=6;n++){
+    const s=db.salas[n],f=s.pcs.filter(x=>x==="falla").length;
+    h+=`<a class="sala" href="sala.html?n=${n}"><strong>Sala ${n}</strong>${24-f} de 24 computadoras disponibles<br>${s.uso?`<span class="badge b-busy">Ocupada: ${usoTxt(s)}</span>`:`<span class="badge b-free">Libre</span>`} ${f?`<span class="badge b-warn">${f} con falla</span>`:""}</a>`;
+  }
+  $("#app").innerHTML=h+"</div>";
+}
+if(proteger()){pintar();autoActualizar(pintar);}
+</script>
+</body></html>

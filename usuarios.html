@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profesores y usuarios · Laboratorios de Cómputo</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+<header id="encabezado"></header>
+<main id="app"></main>
+<script src="datos.js" onerror="document.getElementById('app').innerHTML='<div style=\'padding:1.5rem;font-family:sans-serif\'><h2>Falta el archivo datos.js</h2><p>Todos los archivos (index.html, datos.js, estilos.css, etc.) deben estar en la misma carpeta.</p></div>'"></script>
+<script>
+function borrar(u){
+  if(u==="admin"||u===ses())return;
+  db.users=db.users.filter(x=>x.user!==u);
+  Object.values(db.salas).forEach(s=>{if(s.uso&&s.uso.user===u)s.uso=null});
+  save();pintar();
+}
+function pintar(){
+  $("#app").innerHTML=`<div class="bar"><h1>Profesores y usuarios</h1></div><div class="card"><div class="scroll"><table><tr><th>Nombre</th><th>Usuario</th><th>Tipo</th><th></th></tr>${db.users.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.user)}</td><td>${ROLES[u.rol]}</td><td>${u.user==="admin"||u.user===ses()?"":`<button class="danger" onclick="borrar(this.dataset.u)" data-u="${esc(u.user)}">Eliminar</button>`}</td></tr>`).join("")}</table></div></div>`;
+}
+if(proteger(true)){pintar();autoActualizar(pintar);}
+</script>
+</body></html>

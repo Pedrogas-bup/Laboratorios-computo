@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crear cuenta · Laboratorios de Cómputo</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+<header id="encabezado"></header>
+<main id="app"></main>
+<script src="datos.js" onerror="document.getElementById('app').innerHTML='<div style=\'padding:1.5rem;font-family:sans-serif\'><h2>Falta el archivo datos.js</h2><p>Todos los archivos (index.html, datos.js, estilos.css, etc.) deben estar en la misma carpeta.</p></div>'"></script>
+<script>
+const r=ROLES[qs.get("rol")]?qs.get("rol"):"alumno";
+function registrar(){
+  const n=$("#rn").value.trim(),u=$("#ru").value.trim(),p=$("#rp").value,x=$("#rx").value.trim();
+  const fallo=m=>ir("registro.html?rol="+r,null,m);
+  if(!n||!u||!p||!x)return fallo("Completa todos los campos.");
+  if(p.length<6)return fallo("La contraseña debe tener al menos 6 caracteres.");
+  if(db.users.some(a=>a.user===u))return fallo("Ese usuario ya existe. Elige otro.");
+  if(r!=="alumno"&&x!==CODIGOS[r])return fallo("Código de autorización incorrecto.");
+  db.users.push({rol:r,nombre:n,user:u,pass:p,dato:x});save();
+  ir("index.html?rol="+r,"Cuenta creada. Ya puedes iniciar sesión.");
+}
+encabezadoPublico();
+$("#app").innerHTML=`<div class="card narrow">${logoGrande()}<h1>Crear cuenta</h1>
+<div class="tabs">${Object.keys(ROLES).map(k=>`<a href="registro.html?rol=${k}" class="${k===r?"on":""}">${ROLES[k]}</a>`).join("")}</div>
+<label for="rn">Nombre completo</label><input id="rn" autocomplete="name">
+<label for="ru">Usuario</label><input id="ru" autocomplete="username">
+<label for="rp">Contraseña (mínimo 6 caracteres)</label><input id="rp" type="password" autocomplete="new-password">
+<label for="rx">${r==="alumno"?"Matrícula":"Código de autorización de "+ROLES[r].toLowerCase()}</label><input id="rx">
+<button class="full" onclick="registrar()">Crear cuenta</button>${aviso()}
+<p style="text-align:center;margin-bottom:0"><a href="index.html?rol=${r}">← Regresar al inicio de sesión</a></p></div>`;
+</script>
+</body></html>

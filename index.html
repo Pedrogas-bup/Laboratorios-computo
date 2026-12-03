@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iniciar sesión · Laboratorios de Cómputo</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+<header id="encabezado"></header>
+<main id="app"></main>
+<script src="datos.js" onerror="document.getElementById('app').innerHTML='<div style=\'padding:1.5rem;font-family:sans-serif\'><h2>Falta el archivo datos.js</h2><p>Todos los archivos (index.html, datos.js, estilos.css, etc.) deben estar en la misma carpeta.</p></div>'"></script>
+<script>
+if(me())location.replace(inicio());                 // si ya hay sesión, salta a las salas
+const r=ROLES[qs.get("rol")]?qs.get("rol"):"alumno";
+function login(){
+  const u=$("#u").value.trim(),p=$("#p").value;
+  if(!db.users.some(x=>x.user===u&&x.pass===p&&x.rol===r))
+    return ir("index.html?rol="+r,null,"Usuario o contraseña incorrectos, o el tipo de cuenta no coincide.");
+  sessionStorage.setItem("labsSes",u);
+  location.href=inicio();                           // admin -> admin.html, los demás -> salas.html
+}
+encabezadoPublico();
+$("#app").innerHTML=`<div class="card narrow">${logoGrande()}<h1>Bienvenido/a</h1>
+<p style="color:var(--mute);margin-top:0">Inicia sesión para consultar los laboratorios de cómputo.</p>
+<div class="tabs">${Object.keys(ROLES).map(k=>`<a href="index.html?rol=${k}" class="${k===r?"on":""}">${ROLES[k]}</a>`).join("")}</div>
+<label for="u">Usuario</label><input id="u" autocomplete="username">
+<label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+<button class="full" onclick="login()">Ingresar</button>${aviso()}
+<p style="text-align:center;margin-bottom:0">¿No tienes cuenta? <a href="registro.html?rol=${r}">Crear cuenta</a></p></div>`;
+</script>
+</body></html>

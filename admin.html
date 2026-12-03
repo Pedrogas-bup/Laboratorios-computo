@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de administración · Laboratorios de Cómputo</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+<header id="encabezado"></header>
+<main id="app"></main>
+<script src="datos.js" onerror="document.getElementById('app').innerHTML='<div style=\'padding:1.5rem;font-family:sans-serif\'><h2>Falta el archivo datos.js</h2><p>Todos los archivos (index.html, datos.js, estilos.css, etc.) deben estar en la misma carpeta.</p></div>'"></script>
+<script>
+function liberar(n){db.salas[n].uso=null;save();pintar();}
+function borrarReporte(id){
+  if(!confirm("¿Eliminar este reporte?"))return;
+  const r=db.reportes.find(x=>x.id===id);if(!r)return;
+  db.reportes=db.reportes.filter(x=>x.id!==id);
+  if(r.estado==="Pendiente"&&!db.reportes.some(x=>x.sala===r.sala&&x.pc===r.pc&&x.estado==="Pendiente"))db.salas[r.sala].pcs[r.pc-1]="ok";
+  save();pintar();
+}
+function reparar(id){
+  const r=db.reportes.find(x=>x.id===id);r.estado="Reparada";
+  if(!db.reportes.some(x=>x.sala===r.sala&&x.pc===r.pc&&x.estado==="Pendiente"))db.salas[r.sala].pcs[r.pc-1]="ok";
+  save();pintar();
+}
+function pintar(){
+  let h=`<div class="bar"><h1>Panel de administración</h1></div><div class="card"><h2>Estado de laboratorios</h2><div class="scroll"><table><tr><th>Sala</th><th>Fallas</th><th>Estado</th><th></th></tr>`;
+  for(let n=1;n<=6;n++){const s=db.salas[n];
+    h+=`<tr><td>Sala ${n}</td><td>${s.pcs.filter(x=>x==="falla").length}</td><td>${s.uso?"Ocupada: "+usoTxt(s):"Libre"}</td><td>${s.uso?`<button class="danger" onclick="liberar(${n})">Liberar</button> `:""}<a class="btn sec" href="sala.html?n=${n}">Abrir</a></td></tr>`;}
+  $("#app").innerHTML=h+`</table></div></div><div class="card panel"><h2>Reportes de fallas</h2>${tablaReportes(db.reportes,true)}</div>`;
+}
+if(proteger(true)){pintar();autoActualizar(pintar);}
+</script>
+</body></html>

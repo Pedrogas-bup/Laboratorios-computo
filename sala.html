@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala · Laboratorios de Cómputo</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+<header id="encabezado"></header>
+<main id="app"></main>
+<script src="datos.js" onerror="document.getElementById('app').innerHTML='<div style=\'padding:1.5rem;font-family:sans-serif\'><h2>Falta el archivo datos.js</h2><p>Todos los archivos (index.html, datos.js, estilos.css, etc.) deben estar en la misma carpeta.</p></div>'"></script>
+<script>
+const n=qs.get("n");
+function ocupar(){
+  if(!puedeOcupar()||db.salas[n].uso)return;
+  db.salas[n].uso={user:ses(),grupo:$("#gr").value};save();
+  ir("sala.html?n="+n,"Laboratorio ocupado. Los demás usuarios no podrán entrar hasta que lo liberes.");
+}
+function liberar(){
+  const s=db.salas[n];
+  if(s.uso&&(s.uso.user===ses()||isAdmin())){s.uso=null;save();}
+  ir("sala.html?n="+n,"Laboratorio liberado.");
+}
+function pcClick(i){
+  if(isAdmin()){const s=db.salas[n];s.pcs[i]=s.pcs[i]==="ok"?"falla":"ok";save();return pintar();}
+  if(db.salas[n].pcs[i]==="falla")return ir("sala.html?n="+n,null,`La computadora ${i+1} ya está reportada con falla.`);
+  location.href=`reportar.html?n=${n}&pc=${i}`;                 // pasa a la página de reporte
+}
+const pcBtn=i=>{const f=db.salas[n].pcs[i]==="falla";return `<button class="pc ${f?"fail":""}" onclick="pcClick(${i})" aria-label="Computadora ${i+1}, ${f?"no disponible":"disponible"}">${iconoPC()}PC ${i+1}<br>${f?"no disponible":"disponible"}</button>`;};
+const filas=ini=>[0,1,2].map(r=>[0,1,2,3].map(c=>pcBtn(ini+r*4+c)).join("")).join("");
+function pintar(){
+  const s=db.salas[n];if(!s){location.replace("salas.html");return;}
+  const back=`<a class="btn sec" href="${isAdmin()?"admin.html":"salas.html"}">← Regresar</a>`;
+  if(s.uso&&s.uso.user!==ses()&&!isAdmin()){
+    $("#app").innerHTML=`<div class="card lock"><h1>Sala ${n} bloqueada</h1><p>Este laboratorio está ocupado por <strong>${usoTxt(s)}</strong>. El acceso se habilitará cuando el profesor lo libere.</p>${back}</div>`;return;}
+  let acc="";
+  if(!s.uso&&puedeOcupar())acc=`<div class="occ"><select id="gr" aria-label="Grupo">${HORARIOS.map(h=>`<option>${h[0]}</option>`).join("")}</select><button onclick="ocupar()">Ocupar laboratorio</button></div>`;
+  else if(s.uso)acc=`<button class="danger" onclick="liberar()">Liberar laboratorio</button>`;
+  $("#app").innerHTML=`<div class="bar"><h1>Sala ${n}</h1><div>${back}</div></div>${acc?`<div class="bar">${acc}</div>`:""}${aviso()}
+  ${s.uso?`<p><span class="badge b-busy">Ocupada: ${usoTxt(s)}</span></p>`:""}
+  ${!puedeOcupar()?`<div class="msg info">Solo los profesores pueden marcar un laboratorio como ocupado. Tú puedes consultar el estado y reportar fallas.</div>`:""}
+  <div class="room" style="margin-top:1rem"><div class="top"><div class="prof"><span style="width:56px">${iconoPC()}</span>computadora del profesor</div>
+  <div class="sched">Horarios:<br>${HORARIOS.map(h=>`${h[0]} ${h[1]}`).join("<br>")}</div></div>
+  <div class="pizarron">Pizarrón</div>
+  <div class="blocks"><div class="block">${filas(0)}</div><div class="block">${filas(12)}</div></div></div>
+  <div class="legend"><span><i class="dot" style="border-color:var(--ok)"></i>Disponible</span><span><i class="dot" style="border-color:var(--bad)"></i>No disponible (con falla)</span>
+  <span>${isAdmin()?"Toca una computadora para cambiar su estado.":"Toca una computadora para reportar una falla."}</span></div>`;
+}
+if(proteger()){pintar();autoActualizar(pintar);}
+</script>
+</body></html>

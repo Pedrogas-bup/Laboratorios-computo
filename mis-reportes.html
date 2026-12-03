@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis reportes · Laboratorios de Cómputo</title><link rel="stylesheet" href="estilos.css"></head>
+<body>
+<header id="encabezado"></header>
+<main id="app"></main>
+<script src="datos.js" onerror="document.getElementById('app').innerHTML='<div style=\'padding:1.5rem;font-family:sans-serif\'><h2>Falta el archivo datos.js</h2><p>Todos los archivos (index.html, datos.js, estilos.css, etc.) deben estar en la misma carpeta.</p></div>'"></script>
+<script>
+function pintar(){
+  $("#app").innerHTML=`<div class="bar"><h1>Mis reportes</h1></div><div class="card">${tablaReportes(db.reportes.filter(r=>r.por===ses()),false)}</div>`;
+}
+if(proteger()){pintar();autoActualizar(pintar);}
+</script>
+</body></html>

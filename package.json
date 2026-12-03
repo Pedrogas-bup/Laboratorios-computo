@@ -1,0 +1,8 @@
+{
+  "name": "laboratorios-computo",
+  "version": "1.0.0",
+  "description": "Administración de laboratorios de cómputo",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
